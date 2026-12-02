@@ -1,0 +1,51 @@
+name: Keep Render awake
+
+# Render's free plan spins a web service down after 15 minutes without traffic, and waking it
+# takes about a minute. This pings the app every 10 minutes from 07:00 to 22:00 UK time on
+# weekdays so it answers quickly during working hours (roughly 350 of Render's 750 free
+# instance hours a month).
+#
+# GitHub schedules run in UTC, so the cron covers 06:00-21:59 UTC (07:00 UK in summer, 21:59 UK
+# in winter) and the job checks the UK clock before pinging. Scheduled runs can start a few
+# minutes late when GitHub is busy.
+#
+# Set the app's address once as a repository variable:
+#   gh variable set RENDER_URL --body "https://<your-service>.onrender.com"
+
+on:
+  schedule:
+    - cron: "*/10 6-21 * * 1-5"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    name: Ping the app during UK working hours
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping
+        env:
+          RENDER_URL: ${{ vars.RENDER_URL }}
+        run: |
+          if [ -z "$RENDER_URL" ]; then
+            echo "The RENDER_URL repository variable is not set yet; nothing to ping."
+            exit 0
+          fi
+          hour=$(TZ=Europe/London date +%-H)
+          weekday=$(TZ=Europe/London date +%u)
+          if [ "$weekday" -gt 5 ] || [ "$hour" -lt 7 ] || [ "$hour" -ge 22 ]; then
+            echo "Outside 07:00-22:00 UK time on a weekday ($(TZ=Europe/London date '+%a %H:%M')); skipping."
+            exit 0
+          fi
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 90 --retry 2 --retry-delay 15 "$RENDER_URL" || echo "000")
+          echo "HTTP $code from $RENDER_URL at $(TZ=Europe/London date '+%a %H:%M') UK time"
+          if [ "$code" != "200" ]; then
+            # A warning rather than a failure, so an outage doesn't send an email every 10 minutes.
+            echo "::warning title=App did not answer::$RENDER_URL returned HTTP $code"
+          fi

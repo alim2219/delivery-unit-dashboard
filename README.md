@@ -1,5 +1,9 @@
 # Delivery Unit dashboard
 
+![Overview page of the Delivery Unit dashboard: four target cards, each showing its status, progress against the target and a trajectory chart](docs/overview.png)
+
+*Static screenshot of the overview page, taken on 2 December 2026. The live app runs on Render's free plan, so the first load can take up to a minute while the service wakes up.*
+
 **Is the government on course to hit its headline targets?** This dashboard answers that question for four UK government commitments, using only published official statistics. The data refreshes itself every week.
 
 > Personal portfolio project using official statistics. Not affiliated with or endorsed by UK government.
@@ -106,6 +110,7 @@ Each metric's data passes a pandera schema before it is saved. The schema checks
 
 - **CI** (`.github/workflows/ci.yml`) runs ruff and pytest on every push and pull request.
 - **Weekly refresh** (`.github/workflows/refresh.yml`) runs every Friday at 06:00 UTC, and can be started by hand from the Actions tab. It downloads, validates, lints, tests and writes a status summary, then commits `data/processed` if anything changed. A failed validation fails the job and commits nothing. GitHub pauses scheduled workflows in repositories with no activity for 60 days; the weekly data commits normally prevent that.
+- **Keep awake** (`.github/workflows/keepalive.yml`) pings the deployed app every 10 minutes from 07:00 to 22:00 UK time on weekdays. Render's free plan otherwise puts the service to sleep after 15 minutes without traffic. This uses roughly 350 of Render's 750 free hours a month. Set the address once with `gh variable set RENDER_URL --body "https://<your-service>.onrender.com"`; until then, the workflow does nothing.
 
 ### Deploying to Render
 
@@ -113,7 +118,7 @@ Each metric's data passes a pandera schema before it is saved. The schema checks
 2. In Render, choose **New → Blueprint** and select the repository. Render reads `render.yaml`: a free Python web service, built with `uv sync` and served by gunicorn.
 3. Every push to the default branch redeploys the app, including the weekly data commit.
 
-The free plan sleeps when idle, so the first visit after a quiet spell takes a few seconds.
+The free plan sleeps when idle, so the first visit after a quiet spell can take up to a minute. The keep-awake workflow prevents this on weekdays from 07:00 to 22:00 UK time.
 
 ### Licence and attribution
 
