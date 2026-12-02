@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from delivery_unit.analysis.forecast import (
@@ -27,6 +28,8 @@ from delivery_unit.config import processed_dir
 from delivery_unit.pipeline.metrics.base import MetricSpec, SeriesInfo
 
 log = logging.getLogger(__name__)
+
+SIGNIFICANT_DIGITS = 6
 
 
 def _value_a_year_before(series: pd.Series) -> float | None:
@@ -165,7 +168,27 @@ def analyse(out: Path, targets: pd.DataFrame, specs: list[MetricSpec]) -> dict[s
         else pd.DataFrame()
     )
     backtest_frame = pd.concat(backtests, ignore_index=True) if backtests else pd.DataFrame()
-    return {"status": status_frame, "forecasts": forecast_frame, "backtest": backtest_frame}
+    outputs = {"status": status_frame, "forecasts": forecast_frame, "backtest": backtest_frame}
+    return {name: round_significant(frame) for name, frame in outputs.items()}
+
+
+def round_significant(frame: pd.DataFrame, digits: int = SIGNIFICANT_DIGITS) -> pd.DataFrame:
+    """Round every float column to ``digits`` significant figures.
+
+    Model fitting gives answers that differ in the eighth or ninth significant figure between
+    machines (Windows and Linux runners, for example). Rounding keeps the saved files identical,
+    so the weekly job only commits when the data really changes. Six figures is far finer than
+    anything displayed (whole homes, or 0.0001 of a percentage point).
+    """
+    out = frame.copy()
+    for column in out.select_dtypes(include="float").columns:
+        values = out[column].to_numpy(dtype=float)
+        finite = np.isfinite(values) & (values != 0)
+        magnitude = np.zeros_like(values)
+        magnitude[finite] = np.floor(np.log10(np.abs(values[finite])))
+        factor = 10.0 ** (digits - 1 - magnitude)
+        out[column] = np.where(finite, np.round(values * factor) / factor, values)
+    return out
 
 
 def reanalyse() -> None:

@@ -65,3 +65,13 @@ def test_writing_the_same_data_twice_gives_identical_files(built, data_dir):
     first = digests(data_dir / "processed")
     write_outputs(built, list(registry().values()))
     assert digests(data_dir / "processed") == first
+
+
+def test_analysis_outputs_ignore_machine_level_float_noise():
+    from delivery_unit.pipeline.analyse import round_significant
+
+    a = pd.DataFrame({"x": [976027.035261, 0.690287312, 0.038652041, float("nan"), 0.0]})
+    b = a.copy()
+    b["x"] = b["x"] * (1 + 7e-9)  # the size of difference seen between Windows and Linux
+    pd.testing.assert_frame_equal(round_significant(a), round_significant(b))
+    assert round_significant(a)["x"].iloc[0] == 976027.0

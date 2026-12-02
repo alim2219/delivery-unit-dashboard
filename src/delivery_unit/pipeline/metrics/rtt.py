@@ -102,11 +102,13 @@ def financial_years(today: date) -> list[str]:
 
 def fetch(fetcher: Fetcher, today: date | None = None) -> dict[str, RawFile]:
     """Find and download the latest overview time series from the NHS England year pages."""
+    problems: list[str] = []
     for fy in financial_years(today or date.today()):
         page = YEAR_PAGE.format(fy=fy)
         try:
             html = fetcher.get_text(page)
-        except FetchError:
+        except FetchError as error:
+            problems.append(f"{fy}: {error}")
             continue
         links = find_links(html, page, LINK_TEXT)
         if links:
@@ -117,7 +119,8 @@ def fetch(fetcher: Fetcher, today: date | None = None) -> dict[str, RawFile]:
                 link.url, METRIC_ID, page_url=page, release=release, title=link.text
             )
             return {"overview": raw}
-    raise FetchError(f"Could not find '{LINK_TEXT}' on the NHS England RTT year pages")
+        problems.append(f"{fy}: no link starting '{LINK_TEXT}'")
+    raise FetchError("Could not get the RTT overview file. " + " | ".join(problems))
 
 
 def _header_row(sheet: pd.DataFrame) -> int:
