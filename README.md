@@ -2,6 +2,8 @@
 
 ![Overview page of the Delivery Unit dashboard: four target cards, each showing its status, progress against the target and a trajectory chart](docs/overview.png)
 
+**Live app: [delivery-unit-dashboard.onrender.com](https://delivery-unit-dashboard.onrender.com)**
+
 *Static screenshot of the overview page, taken on 2 December 2026. The live app runs on Render's free plan, so the first load can take up to a minute while the service wakes up.*
 
 **Is the government on course to hit its headline targets?** This dashboard answers that question for four UK government commitments, using only published official statistics. The data refreshes itself every week.
