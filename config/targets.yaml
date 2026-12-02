@@ -1,0 +1,165 @@
+# Every target tracked by the dashboard.
+#
+# Values and wording are copied from the cited source; SOURCES.md records how each was checked.
+# role:     headline = the Plan for Change milestone shown on the overview card
+#           interim  = a milestone on the way, shown as a secondary line and on the detail page
+#           context  = no numeric target; shown as direction of travel only (rated: false)
+# display_series_id: optional series whose latest value is shown as the card's headline
+#           number (housing shows MHCLG's own published estimate; status uses series_id)
+# value:    the level the series must reach (for "+N" targets, baseline_value + N)
+# deadline: last day by which the value must be reached
+# "End of this Parliament" is taken as 8 July 2029: Parliament first met on 9 July 2024 and
+# dissolves automatically at the start of the fifth anniversary of that day
+# (Dissolution and Calling of Parliament Act 2022, s.4).
+
+targets:
+  - id: rtt_92_by_2029
+    metric_id: rtt
+    series_id: rtt_pct_within_18w
+    role: headline
+    label: "92% of patients waiting under 18 weeks by March 2029"
+    short_label: "92% by March 2029"
+    subject: "The share of patients waiting under 18 weeks"
+    value: 0.92
+    deadline: 2029-03-31
+    direction: increase
+    rated: true
+    wording: "Achieving the standard that at least 92% of patients are waiting 18 weeks or less for treatment"
+    source_name: "NHS England, Medium Term Planning Framework 2026/27 to 2028/29 (October 2025)"
+    source_url: "https://www.england.nhs.uk/long-read/medium-term-planning-framework-delivering-change-together-2026-27-to-2028-29/"
+    notes: "Also a Plan for Change milestone (December 2024)."
+
+  - id: rtt_70_by_2027
+    metric_id: rtt
+    series_id: rtt_pct_within_18w
+    role: interim
+    label: "70% of patients waiting under 18 weeks by March 2027"
+    short_label: "70% by March 2027"
+    subject: "The share of patients waiting under 18 weeks"
+    value: 0.70
+    deadline: 2027-03-31
+    direction: increase
+    rated: true
+    wording: "Every trust delivering a minimum 7% improvement in 18-week performance or a minimum of 65%, whichever is greater (to deliver national performance target of 70%)"
+    source_name: "NHS England, Medium Term Planning Framework 2026/27 to 2028/29 (October 2025)"
+    source_url: "https://www.england.nhs.uk/long-read/medium-term-planning-framework-delivering-change-together-2026-27-to-2028-29/"
+
+  - id: rtt_65_by_2026
+    metric_id: rtt
+    series_id: rtt_pct_within_18w
+    role: interim
+    label: "65% of patients waiting under 18 weeks by March 2026"
+    short_label: "65% by March 2026"
+    subject: "The share of patients waiting under 18 weeks"
+    value: 0.65
+    deadline: 2026-03-31
+    direction: increase
+    rated: true
+    wording: "Improve the percentage of patients waiting no longer than 18 weeks for treatment to 65% nationally by March 2026, with every trust expected to deliver a minimum 5% point improvement"
+    source_name: "NHS England, 2025/26 priorities and operational planning guidance (January 2025)"
+    source_url: "https://www.england.nhs.uk/long-read/2025-26-priorities-and-operational-planning-guidance/"
+    notes: "Earlier interim milestone, now past. Recorded so the dashboard shows whether it was met."
+
+  - id: rtt_waiting_list
+    metric_id: rtt
+    series_id: rtt_waiting_list
+    role: context
+    label: "Waiting list expected to fall during 2026/27"
+    short_label: "Expected to fall in 2026/27"
+    subject: "The waiting list"
+    value: null
+    deadline: null
+    direction: decrease
+    rated: false
+    wording: "Nationally, we expect to see the waiting list reduce during 2026/27"
+    source_name: "NHS England, Medium Term Planning Framework 2026/27 to 2028/29 (October 2025)"
+    source_url: "https://www.england.nhs.uk/long-read/medium-term-planning-framework-delivering-change-together-2026-27-to-2028-29/"
+    notes: "No national number is set, so this is not RAG-rated."
+
+  - id: housing_1_5m
+    metric_id: housing
+    series_id: housing_cumulative_since_parliament
+    display_series_id: housing_published_estimate
+    role: headline
+    label: "1.5 million homes in England this Parliament"
+    short_label: "1.5 million by July 2029"
+    subject: "Homebuilding"
+    value: 1500000
+    deadline: 2029-07-08
+    direction: increase
+    rated: true
+    baseline_value: 0
+    baseline_date: 2024-07-09
+    wording: "we will measure progress through the number of net additional dwellings delivered in England over the course of this Parliament"
+    source_name: "Prime Minister's Office, Plan for Change: milestones for mission-led government (December 2024)"
+    source_url: "https://www.gov.uk/government/publications/plan-for-change"
+    notes: "Deadline assumes the Parliament runs its full term (8 July 2029 at the latest)."
+
+  - id: police_nhp_13000
+    metric_id: police
+    series_id: police_nhp_fte
+    role: headline
+    label: "13,000 more neighbourhood officers and PCSOs by the end of this Parliament"
+    short_label: "+13,000 by July 2029"
+    subject: "Neighbourhood policing"
+    value: 30175
+    deadline: 2029-07-08
+    direction: increase
+    rated: true
+    baseline_value: 17175
+    baseline_date: 2025-03-31
+    wording: "The Government remains committed to the national objective of 13,000 additional neighbourhood policing personnel by the end of the Parliament."
+    source_name: "Home Office, written ministerial statement HCWS1285 (28 January 2026)"
+    source_url: "https://questions-statements.parliament.uk/written-statements/detail/2026-01-28/hcws1285"
+    notes: "Measured as FTE police officers and PCSOs in neighbourhood roles, including those in training. The pledge wording includes special constables, but the Home Office measure does not."
+
+  - id: police_nhp_2027
+    metric_id: police
+    series_id: police_nhp_fte
+    role: interim
+    label: "4,750 more neighbourhood officers and PCSOs by March 2027"
+    short_label: "+4,750 by March 2027"
+    subject: "Neighbourhood policing"
+    value: 21925
+    deadline: 2027-03-31
+    direction: increase
+    rated: true
+    baseline_value: 17175
+    baseline_date: 2025-03-31
+    wording: "This includes expected growth of up to 3,000 FTE by March 2026 and a further 1,750 FTE in 2026-27, bringing total neighbourhood policing growth to 4,750 FTE by March 2027."
+    source_name: "Home Office, written ministerial statement HCWS1285 (28 January 2026)"
+    source_url: "https://questions-statements.parliament.uk/written-statements/detail/2026-01-28/hcws1285"
+
+  - id: police_nhp_2026
+    metric_id: police
+    series_id: police_nhp_fte
+    role: interim
+    label: "3,000 more neighbourhood officers and PCSOs by March 2026"
+    short_label: "+3,000 by March 2026"
+    subject: "Neighbourhood policing"
+    value: 20175
+    deadline: 2026-03-31
+    direction: increase
+    rated: true
+    baseline_value: 17175
+    baseline_date: 2025-03-31
+    wording: "This includes expected growth of up to 3,000 FTE by March 2026"
+    source_name: "Home Office, written ministerial statement HCWS1285 (28 January 2026)"
+    source_url: "https://questions-statements.parliament.uk/written-statements/detail/2026-01-28/hcws1285"
+    notes: "Earlier interim milestone, now past."
+
+  - id: net_migration
+    metric_id: migration
+    series_id: net_migration
+    role: headline
+    label: "Lower net migration (no numeric target)"
+    short_label: "No numeric target"
+    subject: "Net migration"
+    value: null
+    deadline: null
+    direction: decrease
+    rated: false
+    wording: "Restoring order to the asylum and immigration systems, delivering lower net migration"
+    source_name: "Prime Minister's Office, Plan for Change (December 2024)"
+    source_url: "https://www.gov.uk/government/publications/plan-for-change"
+    notes: "The government has not published a numeric net migration target, so this is not RAG-rated."

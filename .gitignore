@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Data: downloads are not committed (the manifest records what was fetched);
+# validated parquet in data/processed is committed so the app can be deployed from the repo.
+data/raw/*
+!data/raw/.gitkeep
+*.parquet.tmp
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
