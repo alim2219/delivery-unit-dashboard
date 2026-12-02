@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
+from pathlib import Path
 
 from pandera.errors import SchemaError, SchemaErrors
 
@@ -38,7 +40,11 @@ def main(argv: list[str] | None = None) -> int:
 
             summary = refresh(args.metric)
             for metric_id, info in summary.items():
-                print(f"{metric_id}: {info['rows']} rows, data to {info['data_to']}")
+                if "unavailable" in info:
+                    print(f"{metric_id}: NOT UPDATED (last good data kept) - {info['unavailable']}")
+                    report_unavailable(metric_id, info["unavailable"])
+                else:
+                    print(f"{metric_id}: {info['rows']} rows, data to {info['data_to']}")
         else:
             from delivery_unit.pipeline.analyse import reanalyse
 
@@ -54,6 +60,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"PARSING OR RECONCILIATION FAILED - nothing was written.\n{error}", file=sys.stderr)
         return 3
     return 0
+
+
+def report_unavailable(metric_id: str, error: str) -> None:
+    """Flag a source that could not be downloaded in the GitHub Actions run, if running there."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::warning title=Source not reachable ({metric_id})::{error}")
+    summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_file:
+        with Path(summary_file).open("a", encoding="utf-8") as handle:
+            handle.write(
+                f"- **{metric_id}** was not updated; its last good data was kept. {error}\n"
+            )
 
 
 def summary_markdown() -> str:

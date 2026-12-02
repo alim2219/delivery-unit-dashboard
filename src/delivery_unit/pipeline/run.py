@@ -13,7 +13,7 @@ from pathlib import Path
 import pandas as pd
 
 from delivery_unit.config import processed_dir
-from delivery_unit.pipeline.fetch import Fetcher, RawFile
+from delivery_unit.pipeline.fetch import Fetcher, FetchError, RawFile
 from delivery_unit.pipeline.metrics import registry
 from delivery_unit.pipeline.metrics.base import MetricData, MetricSpec
 from delivery_unit.pipeline.schemas import SOURCES_SCHEMA, series_schema
@@ -68,25 +68,40 @@ def write_parquet(frame: pd.DataFrame, path: Path) -> None:
 def refresh(metric_ids: list[str] | None = None, fetcher: Fetcher | None = None) -> dict:
     """Download, validate, analyse and write the requested metrics (all by default).
 
+    A source that cannot be downloaded (site down, or refusing automated traffic) does not stop
+    the others: that metric keeps its last good data and is reported as unavailable. Data that
+    downloads but fails validation still stops the whole run, and nothing is written.
+
     Returns:
-        A summary keyed by metric id with the latest period and row count.
+        A summary keyed by metric id: latest period and row count, or the download error.
     """
     specs = registry()
     chosen = [specs[m] for m in (metric_ids or list(specs))]
     own_fetcher = fetcher is None
     fetcher = fetcher or Fetcher()
+    built: dict[str, MetricData] = {}
+    unavailable: dict[str, str] = {}
     try:
-        built: dict[str, MetricData] = {}
         for spec in chosen:
             log.info("Fetching %s", spec.id)
-            raw = spec.fetch(fetcher)
+            try:
+                raw = spec.fetch(fetcher)
+            except FetchError as error:
+                log.warning("Could not download %s; keeping its last good data. %s", spec.id, error)
+                unavailable[spec.id] = str(error)
+                continue
             built[spec.id] = build_metric(spec, raw)
             log.info("Validated %s: %d rows", spec.id, len(built[spec.id].series))
         fetcher.write_manifest()
     finally:
         if own_fetcher:
             fetcher.close()
-    return write_outputs(built, list(specs.values()))
+    if not built:
+        raise FetchError("No source could be downloaded: " + "; ".join(unavailable.values()))
+    summary = write_outputs(built, list(specs.values()))
+    for metric_id, error in unavailable.items():
+        summary[metric_id] = {"rows": 0, "data_to": "", "unavailable": error}
+    return summary
 
 
 def write_outputs(built: dict[str, MetricData], all_specs: list[MetricSpec]) -> dict:

@@ -81,6 +81,14 @@ class Fetcher:
                 response = self._client.get(url)
                 if response.status_code == 404:
                     raise FetchError(f"Not found (404): {url}")
+                if response.status_code == 202:
+                    # Some publishers' firewalls answer automated traffic from cloud servers with
+                    # an HTTP 202 challenge page instead of the content. Report it plainly; the
+                    # pipeline does not try to get round such checks.
+                    raise FetchError(
+                        f"{urlparse(url).netloc} returned HTTP 202 (an automated-traffic "
+                        f"challenge) instead of the page: {url}"
+                    )
                 if response.status_code in (429, 503):
                     # Rate limited: honour Retry-After (capped) before trying again.
                     retry_after = response.headers.get("Retry-After", "")

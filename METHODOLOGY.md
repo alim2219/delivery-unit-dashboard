@@ -80,7 +80,7 @@ Every dataset is checked with a [pandera](https://pandera.readthedocs.io/) schem
 - uncertainty bounds, where present, either side of the value;
 - every required series present.
 
-If any check fails, the refresh stops, **nothing is written**, and the scheduled job fails visibly. The dashboard keeps showing the last complete, valid data.
+If any check fails, the refresh stops, **nothing is written**, and the scheduled job fails visibly. The dashboard keeps showing the last complete, valid data. A source that cannot be downloaded is treated differently from bad data. That metric keeps its last good data, the run reports it, and the dashboard warns readers once the data is older than its usual release cycle.
 
 ## 6. Revisions
 
